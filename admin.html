@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Satu Gembala Satu Kandang</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #0b0c10;
+      color: #f8fafc;
+      margin: 0;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+    }
+    .panel {
+      width: 100%;
+      max-width: 720px;
+      background: #16181f;
+      border: 1px solid rgba(245, 197, 66, 0.35);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    h1 { color: #f5c542; font-size: 1.4rem; margin-top: 0; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 14px 0 6px; color: #cbd5e1; }
+    input, select, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      background: #0f1117;
+      border: 1px solid #2e3240;
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.94rem;
+    }
+    textarea { min-height: 150px; resize: vertical; }
+    button {
+      margin-top: 20px;
+      width: 100%;
+      background: #f5c542;
+      color: #0b0c10;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.08); }
+    .status { margin-top: 14px; font-size: 0.9rem; color: #4ade80; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>🔐 Admin Katekese — Satu Gembala Satu Kandang</h1>
+    <p style="color:#94a3b8;font-size:0.88rem;">Data yang dipublikasikan akan langsung memperbarui <code>database.json</code> di GitHub dan tayang otomatis di Blogspot.</p>
+
+    <label>GitHub Personal Access Token (Fine-Grained: Contents Read & Write)</label>
+    <input type="password" id="ghToken" placeholder="github_pat_..." />
+
+    <label>Repository (format: username/nama-repo)</label>
+    <input type="text" id="ghRepo" value="USERNAME/satu-gembala-satu-kandang" />
+
+    <label>Kategori Konten</label>
+    <select id="kategori">
+      <option value="Katekese Iman">Katekese Iman</option>
+      <option value="Apologetika">Apologetika</option>
+      <option value="Renungan Harian">Renungan Harian</option>
+      <option value="Pengumuman Paroki/Komunitas">Pengumuman</option>
+    </select>
+
+    <label>Judul Artikel / Katekese</label>
+    <input type="text" id="judul" placeholder="Contoh: Makna Ekaristi sebagai Sumber dan Puncak Hidup Kristiani" />
+
+    <label>Ringkasan Singkat</label>
+    <input type="text" id="ringkasan" placeholder="1-2 kalimat pengantar untuk kartu beranda..." />
+
+    <label>Isi Lengkap (Mendukung Referensi Kitab Suci & KGK)</label>
+    <textarea id="isi" placeholder="Tuliskan materi katekese di sini..."></textarea>
+
+    <button onclick="publishToGitHub()">🚀 Publikasikan ke Website Utama</button>
+    <div class="status" id="statusMsg"></div>
+  </div>
+
+  <script>
+    // Simpan token secara lokal di browser admin agar tidak perlu mengetik ulang
+    const savedToken = localStorage.getItem('1g1k_gh_token');
+    const savedRepo = localStorage.getItem('1g1k_gh_repo');
+    if (savedToken) document.getElementById('ghToken').value = savedToken;
+    if (savedRepo) document.getElementById('ghRepo').value = savedRepo;
+
+    async function publishToGitHub() {
+      const token = document.getElementById('ghToken').value.trim();
+      const repo = document.getElementById('ghRepo').value.trim();
+      const status = document.getElementById('statusMsg');
+
+      if (!token || !repo) {
+        status.style.color = '#f87171';
+        status.textContent = 'Harap isi GitHub Token dan nama repositori.';
+        return;
+      }
+
+      localStorage.setItem('1g1k_gh_token', token);
+      localStorage.setItem('1g1k_gh_repo', repo);
+
+      status.style.color = '#f5c542';
+      status.textContent = 'Mengambil database.json terbaru dari GitHub...';
+
+      const apiUrl = `https://api.github.com/repos/${repo}/contents/database.json`;
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+
+      try {
+        const getRes = await fetch(apiUrl, { headers });
+        const fileData = await getRes.json();
+        const sha = fileData.sha;
+
+        // Decode Base64 UTF-8 dengan aman
+        const decodedStr = decodeURIComponent(escape(atob(fileData.content.replace(/\n/g, ''))));
+        let jsonContent = JSON.parse(decodedStr);
+        if (!Array.isArray(jsonContent)) {
+          jsonContent = jsonContent.artikel || [];
+        }
+
+        jsonContent.unshift({
+          id: Date.now(),
+          tanggal: new Date().toISOString().split('T')[0],
+          kategori: document.getElementById('kategori').value,
+          judul: document.getElementById('judul').value,
+          ringkasan: document.getElementById('ringkasan').value,
+          isi: document.getElementById('isi').value
+        });
+
+        const updatedBase64 = btoa(unescape(encodeURIComponent(JSON.stringify(jsonContent, null, 2))));
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: `Admin update: ${document.getElementById('judul').value}`,
+            content: updatedBase64,
+            sha: sha
+          })
+        });
+
+        if (putRes.ok) {
+          status.style.color = '#4ade80';
+          status.textContent = '✅ Berhasil dipublikasikan! Konten otomatis muncul di Blogspot.';
+          document.getElementById('judul').value = '';
+          document.getElementById('ringkasan').value = '';
+          document.getElementById('isi').value = '';
+        } else {
+          const err = await putRes.json();
+          throw new Error(err.message);
+        }
+      } catch (err) {
+        status.style.color = '#f87171';
+        status.textContent = '❌ Gagal: ' + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
