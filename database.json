@@ -1,1 +1,41 @@
-
+{
+  "liturgi_hari_ini": {
+    "tanggal": "Minggu, 6 Desember 2026",
+    "masa": "Masa Adven II",
+    "warna": "Ungu",
+    "bacaan_1": "Yesaya 11:1-10",
+    "mazmur": "Mazmur 72:1-2, 7-8, 12-13, 17",
+    "injil": "Matius 3:1-12",
+    "renungan_singkat": "Bertobatlah, sebab Kerajaan Sorga sudah dekat! Siapkan jalan bagi Tuhan dengan hati yang rendah."
+  },
+  "brevir": {
+    "ibadat_pagi": "Ya Allah, bersegeralah menolong aku. Tuhan, perhatikanlah hamba-Mu. Kemuliaan kepada Bapa...",
+    "ibadat_siang": "Datanglah ya Roh Kudus, penuhilah hati umat-Mu dan nyalakanlah di dalamnya api cinta-Mu...",
+    "ibadat_sore": "Jiwaku memuliakan Tuhan (Magnificat), dan hatiku bergembira karena Allah, Juruselamatku...",
+    "ibadat_penutup": "Sekarang, Tuhan, biarkanlah hamba-Mu ini pergi dalam damai sejahtera, sesuai dengan firman-Mu..."
+  },
+  "kitab_suci": [
+    {
+      "id": "ks-1",
+      "judul": "Yohanes 10:16 - Satu Gembala dan Satu Kawanan",
+      "kategori": "Injil",
+      "isi": "Ada lagi pada-Ku domba-domba lain, yang bukan dari kandang ini; domba-domba itu harus Kutuntun juga dan mereka akan mendengarkan suara-Ku dan mereka akan menjadi satu kawanan dengan satu gembala."
+    }
+  ],
+  "dokumen_gereja": [
+    {
+      "id": "dg-1",
+      "judul": "Katekismus Gereja Katolik (KGK) Art. 811 - Gereja yang Satu",
+      "kategori": "Katekismus",
+      "isi": "Inilah satu-satunya Gereja Kristus, yang dalam Syahadat kita akui sebagai Gereja yang satu, kudus, katolik, dan apostolik."
+    }
+  ],
+  "apologetika": [
+    {
+      "id": "ap-1",
+      "judul": "Mengapa Umat Katolik Menghormati Bunda Maria?",
+      "kategori": "Mariologi",
+      "isi": "Umat Katolik tidak menyembah Maria (Latria hanya untuk Allah), melainkan menghormatinya (Hyperdulia) sebagai Bunda Allah (Theotokos) dan teladan murid Kristus yang paling sempurna."
+    }
+  ]
+}
